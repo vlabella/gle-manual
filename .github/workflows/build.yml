@@ -58,7 +58,7 @@ jobs:
             fi
 
       - name: Build and stage GLE and build the manual
-        uses: ${{github.workspace}}/gle/.github/actions/build-linux
+        uses: ./gle/.github/actions/build-linux
         with:
           mode: build
           build-type: Release
