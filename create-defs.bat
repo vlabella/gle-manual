@@ -1,23 +1,19 @@
 @echo off
-:: create-defs.bat -- creates the defs.tex file needed for the manual by running gle
-setlocal EnableDelayedExpansion
+:: create-defs.bat -- creates defs.tex for the GLE manual
+setlocal
 
-:: ---- Extract version (text after the first colon on the line containing 'version')
-for /f "tokens=2 delims=:" %%A in ('gle /info ^| findstr /i "version"') do set "version=%%A"
-call :trim version
-echo %version%
+:: ---- Extract GLE version (strip ANSI colors)
+set "version="
+for /f "delims=" %%A in ('powershell -NoProfile -Command "$s = (gle --version | Out-String) -replace '\x1B\[[0-9;]*[A-Za-z]', ''; if ($s -match 'GLE version\s+(\S+)') { $Matches[1] }"') do set "version=%%A"
 
-:: ---- Extract Cairo rendering support (Yes/No)
-for /f "tokens=2 delims=:" %%A in ('gle /info ^| findstr /i "Cairo rendering support"') do set "cairo_raw=%%A"
-call :trim cairo_raw
+:: ---- Assume Cairo support is enabled and extra fonts
+set "cairo=#1"
+set "extrafontflag=#1"
 
-set "cairo="
-if /i "%cairo_raw%"=="Yes" set "cairo=#1"
-:: echo %cairo%
-:: ---- Optional argument: enable extrafonts if any arg is passed
-set "extrafontflag="
-if not "%~1"=="" set "extrafontflag=#1"
-call :trim extrafontflag
+:: ---- Display configuration
+echo Version: [%version%]
+echo Cairo: [%cairo%]
+echo Extra fonts: [%extrafontflag%]
 
 :: ---- Write defs.tex
 (
@@ -31,24 +27,4 @@ call :trim extrafontflag
 
 endlocal
 echo Created defs.tex
-goto :eof
-
-:: =========================
-:: Subroutine: :trim varName
-:: Trims leading and trailing spaces from variable passed by name.
-:trim
-setlocal EnableDelayedExpansion
-set "s=!%~1!"
-
-:: Trim leading spaces
-for /f "tokens=* delims= " %%L in ("!s!") do set "s=%%L"
-
-:: Trim trailing spaces
-:trim_tail
-if "!s:~-1!"==" " (
-    set "s=!s:~0,-1!"
-    goto trim_tail
-)
-
-endlocal & set "%~1=%s%"
 goto :eof

@@ -43,14 +43,9 @@ else
 	GLE = gle
 endif
 
+# must have both these to build manual
 HAVE_EXTRA_FONTS = 1
-HAVE_CAIRO       = 0
-
-CAIRO := $(shell $(GLE) -info | grep "Cairo rendering support" | awk -F: '{print $$2}' | xargs )
-#$(info CAIRO is "$(CAIRO)")
-ifeq ("$(CAIRO)","Yes")
-	HAVE_CAIRO = 1
-endif
+HAVE_CAIRO       = 1
 
 VARS:=GLE=$(GLE) HAVE_CAIRO=$(HAVE_CAIRO) HAVE_EXTRA_FONTS=$(HAVE_EXTRA_FONTS)
 
