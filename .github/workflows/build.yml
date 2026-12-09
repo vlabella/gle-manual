@@ -58,7 +58,7 @@ jobs:
             fi
 
       - name: Build and stage GLE and build the manual
-        uses: ./.github/actions/build-linux
+        uses: ${{github.workspace}}/gle/.github/actions/build-linux
         with:
           mode: build
           build-type: Release
@@ -95,7 +95,7 @@ jobs:
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file_glob: true
-          file: ${{github.workspace}}/stage/gle-manual.pdf
+          file: ${{github.workspace}}/gle/stage/gle-manual.pdf
           tag: ${{ github.event.client_payload.tag }}
           overwrite: true
 
@@ -106,7 +106,7 @@ jobs:
         with:
           repo_token: ${{ secrets.GLE_PAT }}
           file_glob: true
-          file: ${{github.workspace}}/stage/gle-manual.pdf
+          file: ${{github.workspace}}/gle/stage/gle-manual.pdf
           tag: ${{ github.event.client_payload.tag }}
           overwrite: true
           repo_name: vlabella/GLE
