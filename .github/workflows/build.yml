@@ -24,9 +24,6 @@ jobs:
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      - name: Checkout GLE Manual
-        uses: actions/checkout@v7
-
       - name: Checkout GLE
         uses: actions/checkout@v7
         with:
@@ -44,7 +41,7 @@ jobs:
             fi
             echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
-      - name: Print the version number for confiramtion
+      - name: Print the version number for confirmation
         run: printf '%s\n' "$VERSION"
 
       - name: Validate VERSION before release
@@ -60,58 +57,21 @@ jobs:
               exit 1
             fi
 
-      - name: Checkout GLE Library
-        uses: actions/checkout@v7
+      - name: Build and stage GLE and build the manual
+        uses: ./.github/actions/build-linux
         with:
-          repository: "vlabella/gle-library"
-          path: gle-library
-
-      - name: Add gle-library to GLE_USRLIB
-        working-directory: ${{github.workspace}}
-        run: export GLE_USRLIB=${{github.workspace}}/gle-library/include:$GLE_USRLIB
-
-      - name: update apt
-        run: sudo apt update
-
-      - name: install packages
-        # dont install qt - not building the GUI
-        run: |
-         set -x
-         touch ${{github.workspace}}/gle/configure.args
-         sudo apt-get install cmake freeglut3-dev libboost-dev libcairo-dev libdeflate-dev \
-         libgs-dev libjpeg-turbo8-dev liblzma-dev libpixman-1-dev libpng-dev libtiff-dev \
-         libz-dev libpoppler-dev libpoppler-cpp-dev libpoppler-glib-dev \
-         libglib2.0-dev extra-cmake-modules ghostscript dpkg-dev docbook-to-man \
-         texlive texlive-latex-extra texlive-science dvipng latexmk
-
-      - name: Configure cmake
-        working-directory: ${{github.workspace}}/gle
-        run: cmake -S src -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_GUI=OFF -DBUILD_MANIP=OFF
-
-      - name: Build GLE
-        working-directory: ${{github.workspace}}/gle
-        run: cmake --build build
-
-      - name: Install GLE
-        working-directory: ${{github.workspace}}/gle
-        run: DESTDIR=destroot cmake --install build
-
-      - name: Add GLE to PATH
-        working-directory: ${{github.workspace}}
-        run: export PATH=${{github.workspace}}/gle/destroot/usr/local/bin:$PATH
-
-      - name: Build GLE Manual
-        working-directory: ${{github.workspace}}
-        run: |
-          export GLE_USRLIB=${{github.workspace}}/gle-library/include:$GLE_USRLIB \
-          PATH=${{github.workspace}}/gle/destroot/usr/local/bin:$PATH && \
-          make -f Makefile.gcc
+          mode: build
+          build-type: Release
+          staging-dir: stage
+          upload-artifacts: "false"
+          build-gui: "false"
+          build-manual: "true"
 
       - name: Upload Artifacts - GLE Manual PDF
         uses: actions/upload-artifact@v7
         with:
           name: GLE Manual PDF
-          path: ${{github.workspace}}/gle-manual.pdf
+          path: ${{github.workspace}}/stage/gle-manual.pdf
           if-no-files-found: warn
           retention-days: 0
           compression-level: 0
@@ -135,7 +95,7 @@ jobs:
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file_glob: true
-          file: ${{github.workspace}}/gle-manual.pdf
+          file: ${{github.workspace}}/stage/gle-manual.pdf
           tag: ${{ github.event.client_payload.tag }}
           overwrite: true
 
@@ -146,7 +106,7 @@ jobs:
         with:
           repo_token: ${{ secrets.GLE_PAT }}
           file_glob: true
-          file: ${{github.workspace}}/gle-manual.pdf
+          file: ${{github.workspace}}/stage/gle-manual.pdf
           tag: ${{ github.event.client_payload.tag }}
           overwrite: true
           repo_name: vlabella/GLE
