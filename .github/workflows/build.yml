@@ -16,8 +16,9 @@ on:
   repository_dispatch:
     types: [gle-release]
 
-  env:
-    PACKAGING_DIR: packages
+env:
+  PACKAGING_DIR: packages
+
 jobs:
   # This workflow contains a single job called "build"
   build:
