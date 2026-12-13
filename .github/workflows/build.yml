@@ -49,7 +49,18 @@ jobs:
           packages-dir: ${{ env.PACKAGES_DIR }}
 
       - name: Verify PDF exists
-        run: test -s "${{ env.PACKAGES_DIR }}/gle-manual.pdf"
+        shell: bash
+        run: |
+          echo "PACKAGES_DIR=${{ env.PACKAGES_DIR }}"
+
+          echo "Contents of packages directory:"
+          ls -lah "${{ env.PACKAGES_DIR }}" || true
+
+          echo "Searching for generated PDFs:"
+          find . -type f -iname '*.pdf' -print
+
+          echo "Verifying manual:"
+          test -s "${{ env.PACKAGES_DIR }}/gle-manual.pdf"
 
       - name: Upload Artifacts - GLE Manual PDF
         uses: actions/upload-artifact@v7
