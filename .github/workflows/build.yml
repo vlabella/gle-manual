@@ -52,21 +52,14 @@ jobs:
         shell: bash
         run: |
           echo "PACKAGES_DIR=${{ env.PACKAGES_DIR }}"
-
-          echo "Contents of packages directory:"
-          ls -lah "${{ env.PACKAGES_DIR }}" || true
-
-          echo "Searching for generated PDFs:"
-          find . -type f -iname '*.pdf' -print
-
           echo "Verifying manual:"
-          test -s "${{ env.PACKAGES_DIR }}/gle-manual.pdf"
+          test -s "${{ env.PACKAGES_DIR }}/docs/gle-manual.pdf"
 
       - name: Upload Artifacts - GLE Manual PDF
         uses: actions/upload-artifact@v7
         with:
           name: GLE Manual PDF
-          path: ${{ env.PACKAGES_DIR }}/gle-manual.pdf
+          path: ${{ env.PACKAGES_DIR }}/docs/gle-manual.pdf
           if-no-files-found: error
           retention-days: 0
           compression-level: 0
