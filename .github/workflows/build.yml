@@ -1,5 +1,5 @@
 #
-# -- build PDF file of manual - manually or coalled from relesaea workflow
+# -- build PDF file of manual - manually or called from relesaea workflow
 #
 name: Build PDF of Manual
 
@@ -21,7 +21,7 @@ permissions:
   contents: write
 
 env:
-  PACKAGING_DIR: packages
+  PACKAGES_DIR: packages
 
 jobs:
   build:
@@ -45,16 +45,16 @@ jobs:
           build-manpages: "false"
           build-tests: "false"
           build-manip: "false"
-          packaging-dir: ${{ env.PACKAGING_DIR }}
+          packages-dir: ${{ env.PACKAGES_DIR }}
 
       - name: Verify PDF exists
-        run: test -s "${{ env.PACKAGING_DIR }}/gle-manual.pdf"
+        run: test -s "${{ env.PACKAGES_DIR }}/gle-manual.pdf"
 
       - name: Upload Artifacts - GLE Manual PDF
         uses: actions/upload-artifact@v7
         with:
           name: GLE Manual PDF
-          path: ${{ env.PACKAGING_DIR }}/gle-manual.pdf
+          path: ${{ env.PACKAGES_DIR }}/gle-manual.pdf
           if-no-files-found: error
           retention-days: 0
           compression-level: 0
@@ -74,7 +74,7 @@ jobs:
 
             GLE source commit: ${{ github.event.client_payload.sha }}
           target_commitish: ${{ github.sha }}
-          files: ${{ env.PACKAGING_DIR }}/gle-manual.pdf
+          files: ${{ env.PACKAGES_DIR }}/gle-manual.pdf
           draft: ${{ github.event.client_payload.draft == true }}
           prerelease: false
 
@@ -91,6 +91,6 @@ jobs:
             --repo vlabella/GLE
 
           gh release upload "$RELEASE_TAG" \
-            "${{ env.PACKAGING_DIR }}/gle-manual.pdf" \
+            "${{ env.PACKAGES_DIR }}/gle-manual.pdf" \
             --repo vlabella/GLE \
             --clobber
