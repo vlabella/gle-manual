@@ -29,6 +29,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+
       - name: Checkout GLE
         uses: actions/checkout@v7
         with:
@@ -69,14 +70,15 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: ${{ github.event.client_payload.tag }}
           name: ${{ github.event.client_payload.tag }}
+          target_commitish: ${{ github.sha }}
           body: |
             GLE manual corresponding to release ${{ github.event.client_payload.tag }}.
 
             GLE source commit: ${{ github.event.client_payload.sha }}
-          target_commitish: ${{ github.sha }}
-          files: ${{ env.PACKAGES_DIR }}/gle-manual.pdf
           draft: ${{ github.event.client_payload.draft == true }}
-          prerelease: false
+          prerelease: ${{ contains(github.event.client_payload.tag, '-') }}
+          files: ${{ env.PACKAGES_DIR }}/gle-manual.pdf
+
 
       # Upload PDF to the existing GLE release.
       # This does not publish the draft.
