@@ -81,7 +81,7 @@ jobs:
             GLE source commit: ${{ github.event.client_payload.sha }}
           draft: ${{ github.event.client_payload.draft == true }}
           prerelease: ${{ contains(github.event.client_payload.tag, '-') }}
-          files: ${{ env.PACKAGES_DIR }}/gle-manual.pdf
+          files: ${{ env.PACKAGES_DIR }}/docs/gle-manual.pdf
 
 
       # Upload PDF to the existing GLE release.
@@ -97,6 +97,6 @@ jobs:
             --repo vlabella/GLE
 
           gh release upload "$RELEASE_TAG" \
-            "${{ env.PACKAGES_DIR }}/gle-manual.pdf" \
+            "${{ env.PACKAGES_DIR }}/docs/gle-manual.pdf" \
             --repo vlabella/GLE \
             --clobber
