@@ -1,37 +1,39 @@
 #
-# -- build.yml - build PDF version of the GLE manual on linux
+# -- build PDF file of manual - manually or coalled from relesaea workflow
 #
-name: Build PDF of GLE Manual
+name: Build PDF of Manual
+
+run-name: >-
+  ${{ github.event_name == 'repository_dispatch'
+      && format('[RELEASE {0}] Build PDF of Manual', github.event.client_payload.tag)
+      || 'Build PDF of Manual' }}
+
 on:
-  # Triggers the workflow on push or pull request events but only for the "main" branch
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
-
-  # Allows you to run this workflow manually from the Actions tab
+    branches: ["main"]
   workflow_dispatch:
-
-  # Run workflow from GLE release workflow - uploads artifacts to release
   repository_dispatch:
     types: [gle-release]
+
+permissions:
+  contents: write
 
 env:
   PACKAGING_DIR: packages
 
 jobs:
-  # This workflow contains a single job called "build"
   build:
-    # The type of runner that the job will run on
     name: Build GLE PDF Manual
     runs-on: ubuntu-latest
 
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
       - name: Checkout GLE
         uses: actions/checkout@v7
         with:
-          repository: "vlabella/gle"
+          repository: vlabella/gle
+          ref: ${{ github.event.client_payload.sha || 'main' }}
           path: gle
 
       - name: Build and stage GLE and build the manual
@@ -42,48 +44,52 @@ jobs:
           build-manual: "true"
           build-manpages: "false"
           build-tests: "false"
-          packaging-dir: ${{env.PACKAGING_DIR}}
+          packaging-dir: ${{ env.PACKAGING_DIR }}
+
+      - name: Verify PDF exists
+        run: test -s "${{ env.PACKAGING_DIR }}/gle-manual.pdf"
 
       - name: Upload Artifacts - GLE Manual PDF
         uses: actions/upload-artifact@v7
         with:
           name: GLE Manual PDF
-          path: ${{env.PACKAGING_DIR}}/gle-manual.pdf
-          if-no-files-found: warn
+          path: ${{ env.PACKAGING_DIR }}/gle-manual.pdf
+          if-no-files-found: error
           retention-days: 0
           compression-level: 0
 
-        # create release if started from gle-release workflow
-      - name: Create Release
-        if: ${{ github.event_name == 'repository_dispatch' && github.event.action == 'gle-release'}}
-        uses: softprops/action-gh-release@v2
+      # Create release in the manual repository.
+      # The release action also creates the tag if missing.
+
+      - name: Create Manual Release
+        if: github.event_name == 'repository_dispatch' && github.event.action == 'gle-release'
+        uses: softprops/action-gh-release@v3
         with:
-          token: ${{ secrets.GITHUB_TOKEN }} # This token is provided by Actions, you do not need to create your own token
+          token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: ${{ github.event.client_payload.tag }}
           name: ${{ github.event.client_payload.tag }}
-          body:  "Release to coincide with GLE release of same tag"
-          draft: false
+          body: |
+            GLE manual corresponding to release ${{ github.event.client_payload.tag }}.
+
+            GLE source commit: ${{ github.event.client_payload.sha }}
+          target_commitish: ${{ github.sha }}
+          files: ${{ env.PACKAGING_DIR }}/gle-manual.pdf
+          draft: ${{ github.event.client_payload.draft == true }}
           prerelease: false
 
-        # upload to release location if started from gle-release workflow
-      - name: Upload PDF to Release Location
-        if: ${{ github.event_name == 'repository_dispatch' && github.event.action == 'gle-release'}}
-        uses: svenstaro/upload-release-action@v2
-        with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file_glob: true
-          file: ${{env.PACKAGING_DIR}}/gle-manual.pdf
-          tag: ${{ github.event.client_payload.tag }}
-          overwrite: true
+      # Upload PDF to the existing GLE release.
+      # This does not publish the draft.
 
-        # upload to GLE release location as well
-      - name: Upload PDF to Release Location
-        if: ${{ github.event_name == 'repository_dispatch' && github.event.action == 'gle-release'}}
-        uses: svenstaro/upload-release-action@v2
-        with:
-          repo_token: ${{ secrets.GLE_PAT }}
-          file_glob: true
-          file: ${{env.PACKAGING_DIR}}/gle-manual.pdf
-          tag: ${{ github.event.client_payload.tag }}
-          overwrite: true
-          repo_name: vlabella/GLE
+      - name: Upload Manual to GLE Release
+        if: github.event_name == 'repository_dispatch' && github.event.action == 'gle-release'
+        env:
+          GH_TOKEN: ${{ secrets.GLE_PAT }}
+          RELEASE_TAG: ${{ github.event.client_payload.tag }}
+        run: |
+          gh release view "$RELEASE_TAG" \
+            --repo vlabella/GLE
+
+          gh release upload "$RELEASE_TAG" \
+            "${{ env.PACKAGING_DIR }}/gle-manual.pdf" \
+            --repo vlabella/GLE \
+            --clobber
