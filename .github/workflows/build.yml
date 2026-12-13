@@ -44,6 +44,7 @@ jobs:
           build-manual: "true"
           build-manpages: "false"
           build-tests: "false"
+          build-manip: "false"
           packaging-dir: ${{ env.PACKAGING_DIR }}
 
       - name: Verify PDF exists
