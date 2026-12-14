@@ -109,11 +109,10 @@ end graph
 \end{minipage}
 \hfill
 \begin{minipage}[c]{7cm}
-\ifdefined\APPLE
+\notmacos{
 % surface countours cause seg fault on macOS
-\else
 \mbox{\input{utilities/fig/volcano.inc}}
-\fi
+}
 \end{minipage}
 
 The options to the colormap command are as follows:
@@ -162,10 +161,9 @@ color_range_vertical zmin 0 zmax 1 zstep 0.1 format "fix 1"
 \end{minipage}
 \hfill
 \begin{minipage}[c]{7cm}
-\ifdefined\APPLE
+\notmacos{
 % surface countours cause seg fault on macOS
-\else
 \mbox{\input{utilities/fig/gaussian.inc}}
-\fi
+}
 \end{minipage}
 \postglegraph{}
