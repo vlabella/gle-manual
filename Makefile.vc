@@ -140,6 +140,7 @@ GLE_TOP=C:\Program Files\gle-graphics
 !endif
 GLE              = "$(GLE_TOP)\bin\gle"
 GLE_CAIRO        = $(GLE) -cairo
+GLE_GHOSTSCRIPT  = $(GLE)
 HAVE_CAIRO       = 1
 HAVE_EXTRA_FONTS = 1
 # location where manual PDF is installed
@@ -147,9 +148,9 @@ INSTALL_FOLDER	 = $(GLE_TOP)\doc
 
 all: defs fig fonts pdf
 
-#creates defs.tex
+# -- creates defs.tex
 defs:
-	create-defs.bat
+	gle --create-defs-tex-for-manual
 
 fig: $(GLE_FIGURES)
 

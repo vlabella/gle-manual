@@ -53,7 +53,7 @@ all: defs fig fonts pdf
 
 # creates defs.tex
 defs:
-	./create-defs.sh
+	gle --create-defs-tex-for-manual
 
 fig:
 	$(MAKE) -C title -f Makefile.gcc $(VARS)
