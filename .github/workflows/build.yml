@@ -37,6 +37,30 @@ jobs:
           ref: ${{ github.event.client_payload.sha || 'main' }}
           path: gle
 
+      - name: Checkout GLE Manual
+        uses: actions/checkout@v7
+        with:
+          path: gle-manual
+
+      # ============================================================
+      # Record exact source commits
+      # ============================================================
+
+      - name: Record Source Commits
+        id: commits
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          GLE_SHA=$(git -C gle rev-parse HEAD)
+          MANUAL_SHA=$(git -C gle-manual rev-parse HEAD)
+
+          echo "gle_sha=$GLE_SHA" >> "$GITHUB_OUTPUT"
+          echo "manual_sha=$MANUAL_SHA" >> "$GITHUB_OUTPUT"
+
+          echo "GLE source commit: $GLE_SHA"
+          echo "GLE Manual repository commit: $MANUAL_SHA"
+
       - name: Build and stage GLE and build the manual
         uses: ./gle/.github/actions/build-linux
         with:
@@ -64,24 +88,34 @@ jobs:
           retention-days: 0
           compression-level: 0
 
-      # Create release in the manual repository.
-      # The release action also creates the tag if missing.
+      # ============================================================
+      # Create GLE Manual Release
+      # ============================================================
 
       - name: Create Manual Release
         if: github.event_name == 'repository_dispatch' && github.event.action == 'gle-release'
         uses: softprops/action-gh-release@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+
           tag_name: ${{ github.event.client_payload.tag }}
           name: ${{ github.event.client_payload.tag }}
-          target_commitish: ${{ github.sha }}
+
+          # Commit in the GLE Manual repository
+          target_commitish: ${{ steps.commits.outputs.manual_sha }}
+
           body: |
             GLE manual corresponding to release ${{ github.event.client_payload.tag }}.
 
-            GLE source commit: ${{ github.event.client_payload.sha }}
+            GLE source commit: ${{ steps.commits.outputs.gle_sha }}
+            GLE Manual repository commit: ${{ steps.commits.outputs.manual_sha }}
+
           draft: ${{ github.event.client_payload.draft == true }}
           prerelease: ${{ contains(github.event.client_payload.tag, '-') }}
+
           files: ${{ env.PACKAGES_DIR }}/docs/gle-manual.pdf
+          fail_on_unmatched_files: true
+
 
 
       # Upload PDF to the existing GLE release.
